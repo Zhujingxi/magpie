@@ -89,6 +89,11 @@ func (s *Server) codexBackend(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if r.Method == http.MethodPost && (rest == "/responses" || rest == "/responses/compact" || rest == AlphaSearchPath) {
+		var finishTraffic func()
+		w, r, finishTraffic = s.trackTraffic(w, r, provider.Responses, body)
+		defer finishTraffic()
+	}
 	var err error
 	switch {
 	case r.Method == http.MethodGet && rest == "/models":

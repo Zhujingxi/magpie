@@ -16,11 +16,12 @@ import (
 
 // Part is one thing said in a call.
 type Part struct {
-	Role string `json:"role"`           // user, assistant or tool
-	Kind string `json:"kind"`           // text, thinking, tool_use, tool_result, context or image
-	Name string `json:"name,omitempty"` // the tool's, of its call
-	Text string `json:"text"`
-	Cut  int    `json:"cut,omitempty"` // the characters left off its end
+	ToolID string `json:"-"`              // links a gateway tool call and its result in the local traffic database
+	Role   string `json:"role"`           // user, assistant or tool
+	Kind   string `json:"kind"`           // text, thinking, tool_use, tool_result, context or image
+	Name   string `json:"name,omitempty"` // the tool's, of its call
+	Text   string `json:"text"`
+	Cut    int    `json:"cut,omitempty"` // the characters left off its end
 	// Model is the model an assistant part's own line names (#2253):
 	// Claude Code's message.model, the model the reply came back from,
 	// and Codex's turn_context.model, the one its turn was sent to. ""

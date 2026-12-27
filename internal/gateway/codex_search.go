@@ -63,6 +63,8 @@ func (s *Server) alphaSearch(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	w, r, finishTraffic := s.trackTraffic(w, r, provider.Responses, body)
+	defer finishTraffic()
 	s.alphaSearchBody(w, r, body)
 }
 

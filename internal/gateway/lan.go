@@ -1132,6 +1132,7 @@ func appendUsageWith(r *http.Request, rec usage.Record, x usage.Extra) {
 	tapUsage(r, rec)
 	// the session's round average on the Sessions page (session_speed.go)
 	sessionPace(r, rec)
+	trafficUsage(r.Context(), rec)
 	budget.AppendWith(rec, x)
 }
 

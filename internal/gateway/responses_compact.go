@@ -50,6 +50,8 @@ func (s *Server) responsesCompact(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	w, r, finishTraffic := s.trackTraffic(w, r, provider.Responses, body)
+	defer finishTraffic()
 	body, _, err := requestModel(body)
 	if err != nil {
 		writeError(w, provider.Responses, 400, err.Error())

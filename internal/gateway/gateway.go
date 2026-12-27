@@ -712,7 +712,8 @@ type Call struct {
 
 // Server is the gateway.
 type Server struct {
-	client *http.Client
+	recorder atomic.Pointer[trafficDB]
+	client   *http.Client
 	// videoHolds are the videos whose vendor asked to wait before their
 	// status is asked again (video_busy.go)
 	videoHolds videoHolds
@@ -1123,6 +1124,8 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	if ack := takeAck(); ack != nil {
 		go ack()
 	}
+	stopTraffic := s.startTraffic()
+	defer stopTraffic()
 	// the observers plugins registered (usage.Observer) run while this
 	// process serves, and plugins turned on or off elsewhere (the window,
 	// `magpie plugin builtin`) come and go here too
@@ -3231,6 +3234,8 @@ func (s *Server) handle(from provider.Protocol) http.HandlerFunc {
 		if !ok {
 			return
 		}
+		w, r, finishTraffic := s.trackTraffic(w, r, from, body)
+		defer finishTraffic()
 		// a Responses request sent here, as Cursor's agent sends one on
 		// the user's own OpenAI key and base URL: the Chat request it
 		// means, for everything below (chat_responses_body.go)
@@ -3398,6 +3403,8 @@ func (s *Server) gemini(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	w, r, finishTraffic := s.trackTraffic(w, r, provider.Gemini, body)
+	defer finishTraffic()
 	raw := body // as sent, for a model asked on Google's API as is
 	// one spelling, for what reads the body after — the images a model
 	// that can't see is shown in words of (image_input.go) too (#934)

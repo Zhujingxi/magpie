@@ -1160,6 +1160,46 @@ ZCode session over (an X report). Read only. Tests: `TestTranscriptZCode`,
 `TestZCodeFileOfOnlyItsDB` (ZCode 0.2's schema as the reporter gave it; no
 real ZCode conversation was read), `TestZCodeSessionsRead` in memdistill.
 
+## Optional SQLite traffic database in this fork
+
+Set `MAGPIE_TRAFFIC_DIR` to an absolute private directory (0700) on a
+local disk and `MAGPIE_TRAFFIC_KEY_IDS` to comma-separated gateway key IDs.
+Use the IDs from key management, never bearer secrets. Restart the gateway
+to apply a change. Both settings are required. An issued key follows its
+issuer. The Sessions recording switch below controls a separate store.
+
+[`trackTraffic`](../../internal/gateway/traffic_db.go) captures a selected
+caller's Chat, Messages, Responses, Codex, Gemini or alpha search exchange.
+Each WebSocket turn goes through the HTTP handler. A request context keeps
+its accounting rows together across retries, including billed failures.
+Sessionless requests retain their individual IDs. The writer drains on
+gateway shutdown. Content is sensitive plaintext despite secret scrubbing.
+Keep the directory private and protect any copies.
+
+Open `traffic.sqlite` read-only. The `requests` table has one record per
+exchange, `usage_rows` has the individual charges, and `transcript` exposes
+ordered input and output parts including tools. Join on `request_id` to
+`requests.id`. Input includes cache reads and writes. Output includes
+reported reasoning tokens. Repeated message content is stored once.
+
+```sql
+SELECT id, started, caller, session, model, status, input_tokens, output_tokens, partial
+FROM requests ORDER BY started DESC LIMIT 20;
+
+SELECT side, role, kind, tool, tool_id, text
+FROM transcript WHERE request_id = ? ORDER BY position;
+```
+
+The recorder keeps text with inline images represented by placeholders.
+It flags incomplete streams, unparsed bodies and size limits in `partial`.
+The input limit is 32 MiB after image removal, and the reply spool keeps
+16 MiB. The queue holds 64 requests and 64 MiB of bodies. Under pressure
+it saves usage alone or logs a skipped request. The database recycles
+oldest requests near 6 GiB and pauses writes below 8 GiB of free space.
+Database errors go to the application log and leave the gateway serving.
+To stop, remove the environment settings and restart. To erase the
+database, remove its dedicated directory while the gateway is stopped.
+
 ## Local Gateway Conversation Recording
 
 The Sessions page offers an explicit, default-off recording switch. Confirmation

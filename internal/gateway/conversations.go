@@ -102,8 +102,10 @@ func conversationParts(role string, parts []Part) []sessions.Part {
 		q := sessions.Part{Role: role, Text: p.Text, Kind: string(p.Kind), Name: p.Name}
 		switch p.Kind {
 		case ToolCall:
+			q.ToolID = p.ID
 			q.Kind, q.Text = "tool_use", string(redact.ScrubJSON(p.Args))
 		case ToolResult:
+			q.ToolID = p.CallID
 			q.Role = "tool"
 			if len(p.Images) > 0 {
 				q.Text += "\n[image]"
