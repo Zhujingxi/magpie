@@ -1,0 +1,71 @@
+/* Conversations keeps both scroll positions while the reader changes pages. */
+#view-conversations { overflow: hidden; container-type: inline-size; }
+.hist { display: grid; grid-template-columns: clamp(270px, 30%, 390px) minmax(0, 1fr); flex: 1; min-height: 0; gap: 14px; }
+.hist-rail, .hist-reader { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.hist-find { display: flex; align-items: center; gap: 10px; padding: 2px 2px var(--find-gap); }
+.hist-query { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; padding: 9px 12px; user-select: text; }
+.hist-query::placeholder { color: var(--muted); }
+.hist-query:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.hist-filters { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 10px; padding: 3px; background: var(--seg-track); border-radius: 10px; }
+.hist-filter { flex: auto; color: var(--ctl-fg); border-radius: 7px; padding: 5px; font-size: 12px; font-weight: 550; }
+.hist-filter[aria-pressed="true"] { color: var(--fg); background: var(--seg-thumb); box-shadow: var(--seg-edge); }
+.hist-scroll, .hist-feed { flex: 1; overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }
+.hist-scroll { padding: 2px; }
+.hist-results { display: flex; flex-direction: column; gap: 4px; }
+.hist-result { display: block; width: 100%; text-align: left; padding: 12px 13px; border-radius: 12px; border: 1px solid transparent; }
+.hist-result:hover { background: var(--pill-hover); }
+.hist-result[aria-current] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+.hist-line, .hist-source, .hist-meta, .hist-usage, .hist-summary span, .hist-empty { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.hist-line { display: flex; align-items: baseline; gap: 6px; justify-content: space-between; }
+.hist-line strong, .hist-source, .hist-who span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-line strong { font-weight: 600; color: var(--fg-2); }
+.hist-result[aria-current] .hist-line strong, .hist-user .hist-role { color: var(--accent); }
+.hist-line time, .hist-stats { flex: none; }
+.hist-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; margin: 4px 0 7px; }
+.hist-source { font-size: 11px; }
+.hist-note { text-align: center; margin: 20px auto; color: var(--muted); }
+.hist-note button { margin: 6px; }
+.hist-reader { border-radius: 15px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.hist-reader:empty { background: none; border-color: transparent; }
+.hist-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.hist-who, .hist-stats { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+.hist-who { flex: 1 1 130px; }
+.hist-summary strong { font-size: 15px; font-weight: 600; }
+.hist-who span, .hist-source, .hist-text, .hist-excerpt, .hist-summary, .hist-meta, .hist-usage, .hist-role { user-select: text; -webkit-user-select: text; }
+.hist-stats { text-align: right; font-variant-numeric: tabular-nums; }
+.hist-back { display: none; }
+.hist-feed { padding: 0 clamp(16px, 4%, 50px) 16px; overflow-anchor: none; }
+.hist-turn { max-width: 920px; margin: 0 auto; padding: 17px 0; }
+.hist-turn + .hist-turn { border-top: 1px solid var(--line-2); }
+.hist-meta, .hist-role { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; overflow-wrap: anywhere; }
+.hist-meta strong { color: var(--fg-2); font-weight: 600; }
+.hist-meta button { margin-left: auto; font-size: 12px; }
+.hist-partial { padding: 2px 7px; border-radius: 5px; color: var(--amber); background: var(--amber-soft); }
+.hist-part { margin: 13px 0; color: var(--fg); overflow-wrap: anywhere; }
+.hist-part.hist-user { padding: 12px 16px; background: var(--accent-soft); border-radius: 12px; }
+.hist-role { font-size: 13px; font-weight: 600; }
+.hist-role small { color: var(--muted); font-weight: 400; font-size: 11px; }
+.hist-role code { font-size: 12px; color: var(--fg); }
+.hist-text, .hist-excerpt { margin: 6px 0; white-space: pre-wrap; line-height: 1.65; font-size: 14px; tab-size: 4; }
+.hist-user .hist-text { margin-bottom: 0; }
+details.hist-part { background: var(--card-2); border: 1px solid var(--line-2); border-radius: 9px; margin: 7px 0; padding: 0 12px; }
+details.hist-part .hist-text { font-family: var(--font-mono, monospace); font-size: 12px; }
+.hist summary { cursor: pointer; display: list-item; }
+summary.hist-role { color: var(--fg-2); padding: 9px 0; }
+summary.hist-role > * { margin-left: 9px; }
+.hist-usage { font-variant-numeric: tabular-nums; margin-top: 10px; }
+.hist-usage summary { width: fit-content; }
+.hist-pager { display: block; margin: 14px auto; }
+.hist mark { background: color-mix(in srgb, #f7bd33 52%, var(--card)); color: var(--fg); border-radius: 2px; }
+.hist-hit { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; border-radius: 8px; }
+.hist button:focus-visible, .hist summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@container (width < 720px) {
+  .hist { grid-template-columns: minmax(0, 1fr); }
+  .hist:not(.hist-open) .hist-reader, .hist.hist-open .hist-rail { display: none; }
+  .hist-back { display: block; }
+  .hist-summary { padding: 12px; }
+  .hist-stats { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; text-align: left; }
+  .hist-stats strong { font-size: 13px; }
+  .hist-filter { min-height: 34px; }
+  .hist-query { font-size: 16px; }
+}

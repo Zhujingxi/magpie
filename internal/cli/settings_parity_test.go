@@ -282,6 +282,7 @@ var cliForRoute = map[string]string{
 }
 
 var notYet = map[string]string{
+	"POST /api/traffic/history":                  W, // private history requires the web proxy’s authenticated viewer
 	"POST /api/agent-fast":                       "magpie <agent> fast: an agent id is no top-level command",
 	"POST /api/agent-models/{id}":                A,  // agent_models.go
 	"GET /api/agents-off":                        A,  // agents_off.go

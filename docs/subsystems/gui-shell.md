@@ -1874,6 +1874,13 @@ sets the title again from every settings read. Only a browser page
 Settings save that leaves `name` out keeps it (`settingsapi.Merge`). See
 `TestInstanceName*` and `instance-name.test.cjs`.
 
+### Conversations in the web UI
+
+The gateway plugin registers the [Conversations page](../../internal/gui/assets/plugins/gateway/history.js)
+under Insights when the authenticated owner's boot response enables
+`trafficHistory`. See [SQLite history and proxy settings](gateway-sessions.md#conversations-in-the-web-ui).
+Leaving the page cancels reads and clears the transcript.
+
 ### Recent-call bodies
 
 `providersState` in [`providers.go`](../../internal/gui/providers.go) sends

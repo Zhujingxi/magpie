@@ -1201,6 +1201,35 @@ Database errors go to the application log and leave the gateway serving.
 To stop, remove the environment settings and restart. To erase the
 database, remove its dedicated directory while the gateway is stopped.
 
+### Conversations in the web UI
+
+To let one owner read this database in **Insights → Conversations**, set
+`MAGPIE_TRAFFIC_USER` to their exact SSO username and `MAGPIE_TRAFFIC_PROXY`
+to the IP of the immediate HTTPS reverse proxy. Restrict that proxy to
+authenticated users. It must overwrite `X-Home-User` from a verified
+identity on every route to the web listener, preserve the original Host
+including its port, and supply Magpie's normal web authentication. Give
+each owner a separate database. The selected viewer can see every record
+in this file.
+
+The [history handler](../../internal/gui/traffic_history.go) checks the
+socket peer and user on both the boot flag and each same-origin HTTPS
+`POST /api/traffic/history`. Queries stay in the POST body. The reader
+opens SQLite read-only, allows two concurrent reads and times each out
+after 1.5 seconds so the writer can commit. The page offers a retry when
+the store is busy or unavailable.
+
+Search matches literal text or tool names, ignoring ASCII case. It groups
+each distinct matching message by caller and session. Continue with
+**Search older messages** after a batch of sparse matches. Open a result
+to read eight requests at a time. **Show full context** reveals repeated
+inputs. Expand the token summary to inspect the request's cache and
+reasoning counts. Requests without a session stand alone.
+
+Run `go test -tags nogui,grpcnotrace ./internal/gui -run TestTrafficHistory`
+and `node --test internal/gui/tests/traffic-history.test.cjs` with the
+Playwright Chromium and WebKit browsers installed.
+
 ## Local Gateway Conversation Recording
 
 The Sessions page offers an explicit, default-off recording switch. Confirmation

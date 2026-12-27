@@ -1554,6 +1554,9 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		webPage.Store(true)
 	}
 	mux := http.NewServeMux()
+	if ownWeb(w) {
+		mux.HandleFunc("POST /api/traffic/history", serveHistory)
+	}
 	page := devPage(revalidated(http.FileServer(http.FS(staticFS()))))
 	markRoutes(mux, page)
 	mux.Handle("/", http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
@@ -1583,6 +1586,9 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// and the text size, which the Mac's header measures against the
 		// traffic lights
 		boot := map[string]any{"lang": s.Lang, "theme": s.Theme, "textSize": s.TextSize, "web": isWeb(w)}
+		if ownWeb(w) && historyOwner(r) {
+			boot["trafficHistory"] = true
+		}
 		// A loopback browser can reach this Web page through a tunnel.
 		// Its explicitly configured base lets artifact links follow it.
 		if isWeb(w) {

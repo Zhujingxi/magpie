@@ -1127,6 +1127,28 @@ function renderActivity() {
 
 
 magpie.plugin("gateway", (ctx) => {
+  if (window.bootPrefs?.trafficHistory) {
+    document.querySelector('#nav [data-view="usage"]').insertAdjacentHTML("afterend", `
+      <button data-gl="insights" data-view="conversations" data-feature="gateway">
+        <svg class="nav-ic" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 3h9A2.5 2.5 0 0 1 17 5.5v6a2.5 2.5 0 0 1-2.5 2.5h-6L4 17v-3.5a2.5 2.5 0 0 1-1-2v-6A2.5 2.5 0 0 1 5.5 3ZM6.5 7H13.5M6.5 10H11"/>
+        </svg><span data-t>Conversations</span>
+      </button>`);
+    let history;
+    ctx.slots.add("page", {
+      key: "conversations",
+      title: "Conversations",
+      mount(main) { this.main = main; },
+      async open() {
+        const { openHistory } = await import("./history.js");
+        if (!this.main.hidden && !history) history = openHistory(this.main, ctx.ui);
+      },
+      leave() { history?.close(); history = null; },
+      relang() {
+        if (history) { this.leave(); return this.open(); }
+      },
+    });
+  }
   const configured = () => {
     callsPage = ctx.config.callsPage || 20;
     callsShown = callsPage;
