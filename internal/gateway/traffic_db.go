@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"errors"
@@ -145,7 +146,7 @@ func (s *Server) trackTraffic(w http.ResponseWriter, r *http.Request, proto prov
 		account.mu.Unlock()
 		lean, _ := leanImages(body, false)
 		if len(lean) <= trafficInputLimit {
-			turn.input = lean
+			turn.input = bytes.Clone(lean)
 		} else {
 			turn.partial = true
 		}
@@ -216,14 +217,9 @@ func (t trafficTurn) parts() sessions.GatewayTurn {
 		}
 	}
 	parts := conversationTurn(t.proto, t.input, t.output)
-	if len(parts.Input) == 0 && len(t.input) > 0 {
+	// Unparsed envelopes can contain sealed context or binary attachments.
+	if len(parts.Input) == 0 || len(parts.Output) == 0 {
 		parts.Cut = true
-		parts.Input = []sessions.Part{{Role: "user", Kind: "context", Text: string(redact.ScrubJSON(t.input))}}
-	}
-	if len(parts.Output) == 0 && len(t.output) > 0 {
-		// An unrecognised error or protocol should still leave an answer.
-		parts.Cut = true
-		parts.Output = []sessions.Part{{Role: "assistant", Kind: "context", Text: string(redact.ScrubJSON(t.output))}}
 	}
 	return parts
 }

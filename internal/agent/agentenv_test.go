@@ -46,6 +46,9 @@ var notAnAgent = map[string]string{
 	"WSL_DISTRO_NAME":          "set inside WSL, where agy keeps its sign-in in its file and not the Secret Service (#1908), not a folder",
 	"WSL_INTEROP":              "the same",
 	"DBUS_SESSION_BUS_ADDRESS": "the desktop's D-Bus session; with none agy keeps its sign-in in its file (#1908), not a folder",
+
+	"MAGPIE_TRAFFIC_DIR":     "magpie's own traffic database directory",
+	"MAGPIE_TRAFFIC_KEY_IDS": "the gateway callers selected for recording",
 }
 
 // TestFolderVarsAreListed says every variable the packages that find an

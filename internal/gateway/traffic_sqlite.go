@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/yetone/magpie/internal/redact"
 	"github.com/yetone/magpie/internal/sessions"
@@ -58,14 +59,15 @@ CREATE VIEW IF NOT EXISTS transcript AS
  FROM parts p JOIN messages m ON m.id=p.message_id;
 `
 
-const trafficLimit = 6 << 30
+const trafficLimit = 64 << 30
 
 func trafficSQLite(path string) (*sql.DB, error) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
-	if err != nil {
-		return nil, err
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
+	if err == nil {
+		// Some NAS volumes inherit an execute bit from the directory.
+		err = errors.Join(f.Chmod(0600), f.Close())
 	}
-	if err := f.Close(); err != nil {
+	if err != nil && !errors.Is(err, os.ErrExist) {
 		return nil, err
 	}
 	info, err := os.Lstat(path)
@@ -77,7 +79,8 @@ func trafficSQLite(path string) (*sql.DB, error) {
 	}
 	u := url.URL{Scheme: "file", Path: filepath.ToSlash(path)}
 	// Use a rollback journal. Readers cannot pin an ever-growing WAL.
-	db, err := sql.Open("sqlite", u.String()+"?_pragma=busy_timeout(3000)&_pragma=foreign_keys(1)&_pragma=max_page_count(1572864)")
+	pages := strconv.Itoa(trafficLimit / 4096)
+	db, err := sql.Open("sqlite", u.String()+"?_pragma=busy_timeout(3000)&_pragma=foreign_keys(1)&_pragma=page_size(4096)&_pragma=max_page_count("+pages+")")
 	if err != nil {
 		return nil, err
 	}
@@ -145,6 +148,9 @@ func (store *trafficDB) writeTurn(t trafficTurn) error {
 
 func (t trafficTurn) insertRequest(tx *sql.Tx, cut bool) (int64, error) {
 	var final usage.Record
+	if len(t.rows) > 0 {
+		final = t.rows[len(t.rows)-1]
+	}
 	var uncached, output, read, write, reasoning int
 	for _, row := range t.rows {
 		// Include billed retries and advisor work once. Reasoning is a
@@ -165,7 +171,7 @@ func (t trafficTurn) insertRequest(tx *sql.Tx, cut bool) (int64, error) {
 		t.at.UTC().Format("2006-01-02T15:04:05.000000000Z"), t.caller, cmp.Or(final.Agent, t.agent), cmp.Or(final.Session, t.session),
 		final.NativeSession, final.Subagent, final.ParentAgent, final.Kind, t.endpoint,
 		cmp.Or(final.Served, final.Model, t.model), final.Provider, final.ResponseID, cmp.Or(final.Status, t.status),
-		t.status, t.partial || cut, uncached+read+write, output, read, write, reasoning)
+		t.status, t.partial || cut || len(t.rows) == 0, uncached+read+write, output, read, write, reasoning)
 	if err != nil {
 		return 0, err
 	}

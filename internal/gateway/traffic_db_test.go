@@ -190,6 +190,7 @@ func TestTrafficDatabaseHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.close()
+	trafficCount(t, store.db, "SELECT max_page_count*page_size/1048576 FROM pragma_max_page_count, pragma_page_size", 64<<10)
 	input := `{"model":"m1","messages":[{"role":"user","content":"` + strings.Repeat("A", 300<<10) + ` final question ` + archiveKey + `"},{"role":"assistant","content":[{"type":"tool_use","name":"read","id":"call1","input":{"path":"file"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call1","content":"data"}]}]}`
 	turn := trafficTurn{at: time.Now(), proto: provider.Anthropic, caller: "Laptop", agent: "test", session: "thread", status: 200,
 		input: []byte(input), output: []byte(`{"content":[{"type":"text","text":"complete answer"}]}`),

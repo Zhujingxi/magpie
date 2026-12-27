@@ -1191,11 +1191,12 @@ FROM transcript WHERE request_id = ? ORDER BY position;
 ```
 
 The recorder keeps text with inline images represented by placeholders.
-It flags incomplete streams, unparsed bodies and size limits in `partial`.
+It flags incomplete streams, missing usage rows, unparsed bodies and
+size limits in `partial`.
 The input limit is 32 MiB after image removal, and the reply spool keeps
 16 MiB. The queue holds 64 requests and 64 MiB of bodies. Under pressure
 it saves usage alone or logs a skipped request. The database recycles
-oldest requests near 6 GiB and pauses writes below 8 GiB of free space.
+oldest requests near 64 GiB and pauses writes below 8 GiB of free space.
 Database errors go to the application log and leave the gateway serving.
 To stop, remove the environment settings and restart. To erase the
 database, remove its dedicated directory while the gateway is stopped.
